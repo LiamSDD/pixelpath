@@ -61,11 +61,12 @@ def test_scale_option(input_file, tmp_path):
     assert read_png(output)[:2] == (30, 15)
 
 
-def test_background_option(input_file, tmp_path):
+@pytest.mark.parametrize("background, expected", [("#00ff00", (0, 255, 0, 255)), ("orange", (255, 165, 0, 255))])
+def test_background_option(input_file, tmp_path, background, expected):
     output = tmp_path / "background.png"
-    assert main([str(input_file), "-o", str(output), "--background", "#00ff00"]) == 0
+    assert main([str(input_file), "-o", str(output), "--background", background]) == 0
     width, _, pixels = read_png(output)
-    assert pixel(pixels, width, 1, 1) == (0, 255, 0, 255)
+    assert pixel(pixels, width, 1, 1) == expected
 
 
 def test_size_options_are_mutually_exclusive(input_file, tmp_path, capsys):

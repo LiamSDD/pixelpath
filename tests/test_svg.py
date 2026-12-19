@@ -17,6 +17,11 @@ def test_basic_rect_and_size():
     assert canvas.get_pixel(15, 15) == (0, 0, 0, 0)
 
 
+def test_css_named_fill():
+    canvas = render_svg(svg('<rect width="10" height="10" fill="orange"/>'))
+    assert canvas.get_pixel(5, 5) == (255, 165, 0, 255)
+
+
 def test_default_fill_is_black():
     canvas = render_svg(svg('<rect width="10" height="10"/>'))
     assert canvas.get_pixel(5, 5) == (0, 0, 0, 255)
