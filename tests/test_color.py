@@ -1,6 +1,6 @@
 import pytest
 
-from pixelpath.color import ColorError, parse_color
+from pixelpath.color import NAMED_COLORS, ColorError, parse_color
 
 
 def test_short_hex():
@@ -70,6 +70,14 @@ def test_current_color_defaults_to_black():
 )
 def test_basic_named_colors(name, expected):
     assert parse_color(name) == expected + (1.0,)
+
+
+def test_css_named_colors():
+    assert len(NAMED_COLORS) == 148
+    assert parse_color("orange") == (255, 165, 0, 1.0)
+    assert parse_color("RebeccaPurple") == (102, 51, 153, 1.0)
+    assert parse_color("lightgoldenrodyellow") == (250, 250, 210, 1.0)
+    assert parse_color("darkgray") == parse_color("darkgrey") == (169, 169, 169, 1.0)
 
 
 def test_names_are_case_insensitive_and_trimmed():

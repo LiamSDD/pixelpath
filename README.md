@@ -96,7 +96,7 @@ canvas.save("drawing.png")
 | Stroke | `stroke`, `stroke-width`, `stroke-opacity` on every shape; `stroke-linecap` (`butt`, `round`, `square`), `stroke-linejoin` (`miter`, `round`, `bevel`) and `stroke-miterlimit`, with the SVG defaults `butt`, `miter` and `4` |
 | Opacity | `opacity` on groups and shapes, `display="none"`, `visibility="hidden"` |
 | Styling | Presentation attributes and inline `style="..."` declarations |
-| Colours | `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()` (numbers or percentages, comma or space syntax), `none`, `transparent`, `currentColor`, the 16 basic CSS names (plus `grey`, `cyan`, `magenta`) |
+| Colours | `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()` (numbers or percentages, comma or space syntax), `none`, `transparent`, `currentColor`, all 148 [CSS named colours](https://www.w3.org/TR/css-color-4/#named-colors) (case-insensitive) |
 | Paint fallback | `fill="url(#gradient) blue"` uses the fallback colour |
 | Units | Percentages on shape geometry resolve against the `viewBox` |
 
@@ -113,7 +113,7 @@ These are skipped without raising, so documents that use them still render every
 - `<style>` sheets and CSS selectors (inline `style` attributes are supported)
 - `stroke-dasharray`, `stroke-dashoffset`; the SVG 2 joins `miter-clip` and `arcs` (ignored, so the inherited join is used)
 - `preserveAspectRatio` values other than `xMidYMid meet`
-- Named colours beyond the basic set; unknown colour values are ignored, as if the attribute were absent
+- Unknown colour values are ignored, as if the attribute were absent
 
 Approximations: group `opacity` is multiplied into each child rather than composited as an isolated layer, and stroke width under a non-uniform transform uses the square root of the transform's area scale.
 

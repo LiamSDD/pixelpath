@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- All 148 CSS named colours are accepted in SVG paints, canvas colours and
+  the `--background` option.
+
 ## [0.2.0] - 2026-11-24
 
 ### Added
