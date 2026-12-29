@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `hsl()` and `hsla()` colours with a hue in degrees, percentage saturation
+  and lightness, and optional alpha as a number or percentage.
+
 ## [0.2.0] - 2026-11-24
 
 ### Added

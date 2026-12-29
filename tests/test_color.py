@@ -37,6 +37,50 @@ def test_rgb_values_are_clamped():
     assert parse_color("rgb(300, -5, 0)") == (255, 0, 0, 1.0)
 
 
+def test_hsl_function():
+    assert parse_color("hsl(0, 100%, 50%)") == (255, 0, 0, 1.0)
+    assert parse_color("hsl(120 100% 25%)") == (0, 128, 0, 1.0)
+    assert parse_color("hsl(0deg 50% 50%)") == (191, 64, 64, 1.0)
+    assert parse_color("hsl(210deg 100% 50%)") == (0, 128, 255, 1.0)
+
+
+def test_hsla_function():
+    assert parse_color("hsla(240, 100%, 50%, 0.5)") == (0, 0, 255, 0.5)
+    assert parse_color("hsl(240 100% 50% / 50%)") == (0, 0, 255, 0.5)
+
+
+def test_hsl_hue_wraps():
+    assert parse_color("hsl(480, 100%, 50%)") == parse_color("hsl(120, 100%, 50%)")
+    assert parse_color("hsl(-120deg 100% 50%)") == (0, 0, 255, 1.0)
+
+
+def test_hsl_values_are_clamped():
+    assert parse_color("hsl(0 120% 50% / 150%)") == (255, 0, 0, 1.0)
+    assert parse_color("hsl(0 -10% 50%)") == (128, 128, 128, 1.0)
+    assert parse_color("hsl(0 100% 110%)") == (255, 255, 255, 1.0)
+    assert parse_color("hsl(0 100% -10% / -1)") == (0, 0, 0, 0.0)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "hsl(0, 100%)",
+        "hsl(0% 100% 50%)",
+        "hsl(0 100 50%)",
+        "hsl(0 100% 50)",
+        "hsl(0,, 100%, 50%)",
+        "hsl(0 100% 50% 0.5)",
+        "hsl(0, 100%, 50% / 0.5)",
+        "hsl(1e999 100% 50%)",
+        "hsl(0 100% 50% / 1e999)",
+        "hsla(0 100% 50% / bad)",
+    ],
+)
+def test_invalid_hsl_colors_raise(text):
+    with pytest.raises(ColorError):
+        parse_color(text)
+
+
 def test_none_and_transparent():
     assert parse_color("none") is None
     assert parse_color("transparent") == (0, 0, 0, 0.0)

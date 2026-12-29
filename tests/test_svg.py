@@ -22,6 +22,11 @@ def test_default_fill_is_black():
     assert canvas.get_pixel(5, 5) == (0, 0, 0, 255)
 
 
+def test_hsl_fill():
+    canvas = render_svg(svg('<rect width="10" height="10" fill="hsl(120 100% 25% / 50%)"/>'))
+    assert canvas.get_pixel(5, 5) == (0, 128, 0, 128)
+
+
 def test_svg_without_namespace_is_accepted():
     canvas = render_svg('<svg width="4" height="4"><rect width="4" height="4" fill="blue"/></svg>')
     assert canvas.get_pixel(2, 2) == (0, 0, 255, 255)
