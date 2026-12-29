@@ -1,3 +1,5 @@
+import colorsys
+import math
 import re
 from typing import Optional, Sequence, Tuple, Union
 
@@ -27,7 +29,7 @@ NAMED_COLORS = {
 }
 BLACK: RGBA = (0, 0, 0, 1.0)
 HEX_DIGITS = set("0123456789abcdef")
-FUNCTION_PATTERN = re.compile(r"^(rgba?)\((.*)\)$")
+FUNCTION_PATTERN = re.compile(r"^(rgba?|hsla?)\((.*)\)$")
 COMPONENT_PATTERN = re.compile(r"^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?%?$")
 
 
@@ -39,7 +41,7 @@ def _clamp_channel(value: float) -> int:
     return int(min(255.0, max(0.0, value)) + 0.5)
 
 
-def _clamp_alpha(value: float) -> float:
+def _clamp_unit(value: float) -> float:
     return min(1.0, max(0.0, float(value)))
 
 
@@ -51,7 +53,7 @@ def _parse_component(text: str, original: str) -> Tuple[float, bool]:
     return float(text), False
 
 
-def _parse_function(arguments: str, original: str) -> RGBA:
+def _parse_rgb(arguments: str, original: str) -> RGBA:
     alpha_text = None
     if "/" in arguments:
         arguments, alpha_text = arguments.split("/", 1)
@@ -67,8 +69,38 @@ def _parse_function(arguments: str, original: str) -> RGBA:
     alpha = 1.0
     if alpha_text is not None:
         value, is_percentage = _parse_component(alpha_text.strip(), original)
-        alpha = _clamp_alpha(value / 100 if is_percentage else value)
+        alpha = _clamp_unit(value / 100 if is_percentage else value)
     return (channels[0], channels[1], channels[2], alpha)
+
+
+def _parse_hsl_component(text: str, original: str, *, percentage: Optional[bool] = None) -> float:
+    value, is_percentage = _parse_component(text, original)
+    if not math.isfinite(value) or (percentage is not None and is_percentage != percentage):
+        raise ColorError(f"invalid HSL component {text!r} in {original!r}")
+    return value / 100 if is_percentage else value
+
+
+def _parse_hsl(arguments: str, original: str) -> RGBA:
+    alpha_text = None
+    if "," in arguments:
+        parts = [part.strip() for part in arguments.split(",")]
+        if len(parts) == 4:
+            alpha_text = parts.pop()
+    else:
+        if "/" in arguments:
+            arguments, alpha_text = arguments.split("/", 1)
+        parts = arguments.split()
+    if len(parts) != 3:
+        raise ColorError(f"hsl() needs three components: {original!r}")
+    hue = _parse_hsl_component(parts[0].removesuffix("deg"), original, percentage=False)
+    saturation = _parse_hsl_component(parts[1], original, percentage=True)
+    lightness = _parse_hsl_component(parts[2], original, percentage=True)
+    alpha = 1.0
+    if alpha_text is not None:
+        alpha = _clamp_unit(_parse_hsl_component(alpha_text.strip(), original))
+    rgb = colorsys.hls_to_rgb(hue % 360 / 360, _clamp_unit(lightness), _clamp_unit(saturation))
+    red, green, blue = (_clamp_channel(round(channel * 255, 12)) for channel in rgb)
+    return (red, green, blue, alpha)
 
 
 def _parse_hex(digits: str, original: str) -> RGBA:
@@ -88,7 +120,7 @@ def parse_color(value: ColorInput, current_color: Optional[RGBA] = None) -> Opti
         components = tuple(value)
         if len(components) not in (3, 4):
             raise ColorError(f"colour tuples need 3 or 4 components, got {components!r}")
-        alpha = _clamp_alpha(components[3]) if len(components) == 4 else 1.0
+        alpha = _clamp_unit(components[3]) if len(components) == 4 else 1.0
         return (_clamp_channel(components[0]), _clamp_channel(components[1]), _clamp_channel(components[2]), alpha)
     text = value.strip().lower()
     if text == "none":
@@ -103,5 +135,7 @@ def parse_color(value: ColorInput, current_color: Optional[RGBA] = None) -> Opti
         return NAMED_COLORS[text] + (1.0,)
     match = FUNCTION_PATTERN.match(text)
     if match:
-        return _parse_function(match.group(2), value)
+        if match.group(1).startswith("hsl"):
+            return _parse_hsl(match.group(2), value)
+        return _parse_rgb(match.group(2), value)
     raise ColorError(f"unsupported colour {value!r}")

@@ -96,7 +96,7 @@ canvas.save("drawing.png")
 | Stroke | `stroke`, `stroke-width`, `stroke-opacity` on every shape; `stroke-linecap` (`butt`, `round`, `square`), `stroke-linejoin` (`miter`, `round`, `bevel`) and `stroke-miterlimit`, with the SVG defaults `butt`, `miter` and `4` |
 | Opacity | `opacity` on groups and shapes, `display="none"`, `visibility="hidden"` |
 | Styling | Presentation attributes and inline `style="..."` declarations |
-| Colours | `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()` (numbers or percentages, comma or space syntax), `none`, `transparent`, `currentColor`, the 16 basic CSS names (plus `grey`, `cyan`, `magenta`) |
+| Colours | `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()` (numbers or percentages, comma or space syntax), `hsl()`, `hsla()` (hue in degrees with optional `deg`, percentage saturation and lightness, e.g. `hsl(210 100% 50% / 50%)`), `none`, `transparent`, `currentColor`, the 16 basic CSS names (plus `grey`, `cyan`, `magenta`) |
 | Paint fallback | `fill="url(#gradient) blue"` uses the fallback colour |
 | Units | Percentages on shape geometry resolve against the `viewBox` |
 
